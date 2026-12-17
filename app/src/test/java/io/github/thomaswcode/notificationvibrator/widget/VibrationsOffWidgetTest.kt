@@ -2,6 +2,7 @@ package io.github.thomaswcode.notificationvibrator.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
@@ -38,6 +39,15 @@ class VibrationsOffWidgetTest {
         assertEquals("Off", render(off = false).findViewById<TextView>(R.id.widget_state).text.toString())
 
     @Test
+    fun highlightsWhileOnLikeTheOtherTiles() {
+        assertEquals(HIGHLIGHT, tileColor(off = true))
+        assertEquals(TRANSLUCENT_GREY, tileColor(off = false))
+    }
+
+    private fun tileColor(off: Boolean): Int? =
+        (render(off).findViewById<View>(R.id.widget_root).background as GradientDrawable).color?.defaultColor
+
+    @Test
     fun tapTogglesTheSetting() {
         val store = context.appContainer.settingsStore
         runBlocking { store.setVibrationsOff(false) }
@@ -65,5 +75,7 @@ class VibrationsOffWidgetTest {
 
     private companion object {
         const val WAIT_MS = 15_000L
+        const val HIGHLIGHT = 0xFFD84315.toInt()
+        const val TRANSLUCENT_GREY = 0x8C4A4A4A.toInt()
     }
 }
