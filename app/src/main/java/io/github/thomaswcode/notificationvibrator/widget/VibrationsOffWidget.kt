@@ -68,6 +68,11 @@ class VibrationsOffWidget : AppWidgetProvider() {
             )
             return RemoteViews(context.packageName, R.layout.widget_vibrations_off).apply {
                 setTextViewText(R.id.widget_state, state)
+                setInt(
+                    R.id.widget_root,
+                    "setBackgroundResource",
+                    if (off) R.drawable.widget_background_on else R.drawable.widget_background,
+                )
                 setContentDescription(R.id.widget_root, context.getString(R.string.widget_content_description, state))
                 setOnClickPendingIntent(R.id.widget_root, toggle)
             }
