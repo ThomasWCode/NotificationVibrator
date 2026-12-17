@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +33,15 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.thomaswcode.notificationvibrator.appContainer
 import io.github.thomaswcode.notificationvibrator.vibration.VibrationPattern
 import io.github.thomaswcode.notificationvibrator.vibration.Waveforms
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** Screen frame with a top bar. Insets for the status bar come from the top bar; the bottom nav handles the rest. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,6 +69,26 @@ fun ScreenScaffold(
         contentWindowInsets = WindowInsets(0),
         content = content,
     )
+}
+
+/** Shown while the "All vibrations off" widget or switch is on, so a silent phone is never a mystery. */
+@Composable
+fun VibrationsOffBanner(modifier: Modifier = Modifier) {
+    val container = LocalContext.current.appContainer
+    val off = container.snapshot.collectAsStateWithLifecycle().value?.settings?.vibrationsOff ?: false
+    if (!off) return
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("All vibrations are off, so no pattern will play.", Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            FilledTonalButton(onClick = {
+                container.appScope.launch { container.settingsStore.setVibrationsOff(false) }
+            }) { Text("Turn back on") }
+        }
+    }
 }
 
 @Composable

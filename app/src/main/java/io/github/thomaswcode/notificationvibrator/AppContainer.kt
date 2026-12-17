@@ -11,6 +11,7 @@ import io.github.thomaswcode.notificationvibrator.data.SettingsStore
 import io.github.thomaswcode.notificationvibrator.vibration.PatternLibrary
 import io.github.thomaswcode.notificationvibrator.vibration.PatternPlayer
 import io.github.thomaswcode.notificationvibrator.vibration.VibrationPattern
+import io.github.thomaswcode.notificationvibrator.widget.VibrationsOffWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +19,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Everything the listener needs to route a notification, kept in memory so the hot path never waits on the database. */
 data class RoutingSnapshot(
@@ -59,6 +63,16 @@ class AppContainer(context: Context) {
     ) { assignments, patterns, settings ->
         RoutingSnapshot(assignments.associateBy { it.packageName }, patterns.associateBy { it.id }, settings)
     }.stateIn(appScope, SharingStarted.Eagerly, null)
+
+    init {
+        // One place keeps the player and every widget in step with the kill switch, whether it changed in the app or on the widget
+        appScope.launch {
+            settingsStore.settings.map { it.vibrationsOff }.distinctUntilChanged().collect { off ->
+                patternPlayer.blocked = off
+                VibrationsOffWidget.updateAll(context, off)
+            }
+        }
+    }
 
     /** Plays a pattern for previewing, using the vibration type of the current mute mode. */
     fun preview(pattern: VibrationPattern, intensity: Float) {

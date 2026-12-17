@@ -12,6 +12,7 @@ An Android app (built for the Galaxy S24, works on Android 13+) that vibrates wi
 - **Morse generator**: type `W` for WhatsApp or `GH` for GitHub, choose a speed and save it.
 - **Respects Silent mode and Do Not Disturb.** In Silent mode nothing vibrates. With DND on, only apps and people that DND allows through will buzz.
 - **One buzz per burst**: a cooldown (1.5 s by default, adjustable) means five quick WhatsApp messages buzz once.
+- **All vibrations off widget**: a 1×1 home screen tile that stops every pattern this app plays with one tap, and starts them again with the next.
 - **Activity tab** lists the last 200 decisions, e.g. *played Long* or *skipped: Phone in Silent mode*, so you can see why something did or didn't buzz.
 - No internet permission: the app never sends anything anywhere itself. If Android/Google backup is switched on, the app's data (assignments, custom patterns, settings and the activity log) is included in your Google backup, so it restores on a new phone.
 
@@ -69,6 +70,16 @@ It hasn't been confirmed that every One UI version lets the slider reach 0, or t
 3. Press **Save**. **Reset to default** removes the app's own assignment.
 4. Apps that have recently sent notifications are listed near the top.
 
+### 5. All vibrations off widget (optional)
+
+1. Long-press an empty spot on the home screen → **Widgets** → **Notification Vibrator** → drag **All vibrations off** onto the screen.
+2. Tap it to switch. It shows **On** while nothing vibrates and **Off** while your patterns play.
+3. The same switch is at the bottom of the Setup tab, and the Apps and Setup tabs show a banner while it's on.
+
+While it's on, no pattern plays: not for notifications, and not for previews or tests in the app. The Activity tab shows *skipped: All vibrations turned off*.
+
+It only controls this app. Calls, alarms, touch feedback and any app whose own vibration you haven't silenced still vibrate, because Android doesn't let a sideloaded app turn those off.
+
 ## What doesn't vibrate (by design)
 
 - Anything while the phone is in **Silent mode**, and anything **Do Not Disturb** blocks. With DND on, apps and people that DND allows through still buzz. One UI reports the phone as Silent whenever DND is on, so while DND is on the app follows DND's rules rather than the sound mode.
@@ -76,6 +87,7 @@ It hasn't been confirmed that every One UI version lets the slider reach 0, or t
 - **Ongoing notifications** (music, navigation, downloads) and **updates** to a notification already showing, when the app marks them as "alert once".
 - **Silent notification categories.** These are categories the app or you set to Silent; Per-app mute has an option to include them.
 - A second notification from the same app within the cooldown time.
+- Anything while the **All vibrations off** widget or switch is on.
 
 ## Limitations
 
@@ -119,4 +131,5 @@ app/src/main/java/io/github/thomaswcode/notificationvibrator/
   service/    notification listener and AlertFilter (play/skip rules)
   data/       Room database, DataStore settings, repositories
   ui/         Compose screens: apps, patterns (+ recorder, Morse), activity, setup
+  widget/     1×1 "All vibrations off" home screen widget
 ```

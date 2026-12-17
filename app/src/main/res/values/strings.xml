@@ -1,4 +1,9 @@
 <resources>
     <string name="app_name">Notification Vibrator</string>
     <string name="listener_label">Notification Vibrator patterns</string>
+    <string name="widget_label">All vibrations off</string>
+    <string name="widget_description">Tap to stop or restart every pattern this app plays</string>
+    <string name="widget_state_on">On</string>
+    <string name="widget_state_off">Off</string>
+    <string name="widget_content_description">All vibrations off: %1$s</string>
 </resources>

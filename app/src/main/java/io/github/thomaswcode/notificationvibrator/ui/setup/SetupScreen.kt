@@ -53,6 +53,7 @@ import io.github.thomaswcode.notificationvibrator.data.AppSettings
 import io.github.thomaswcode.notificationvibrator.data.MuteMode
 import io.github.thomaswcode.notificationvibrator.ui.components.AppIcon
 import io.github.thomaswcode.notificationvibrator.ui.components.ScreenScaffold
+import io.github.thomaswcode.notificationvibrator.ui.components.VibrationsOffBanner
 import io.github.thomaswcode.notificationvibrator.ui.components.formatSeconds
 import io.github.thomaswcode.notificationvibrator.ui.components.rememberAppLabel
 import io.github.thomaswcode.notificationvibrator.vibration.PatternLibrary
@@ -96,6 +97,7 @@ fun SetupScreen() {
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            VibrationsOffBanner()
             if (dndActive) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
                     Text(
@@ -237,6 +239,24 @@ fun SetupScreen() {
                     },
                     valueRange = 0f..AppSettings.MAX_COOLDOWN_MS.toFloat(),
                     steps = (AppSettings.MAX_COOLDOWN_MS / COOLDOWN_STEP_MS - 1).toInt(),
+                )
+            }
+
+            SetupCard("5. All vibrations off", done = null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Stop every pattern, previews and tests included", Modifier.weight(1f))
+                    Switch(
+                        checked = settings.vibrationsOff,
+                        onCheckedChange = { checked ->
+                            container.appScope.launch { container.settingsStore.setVibrationsOff(checked) }
+                        },
+                    )
+                }
+                Text(
+                    "The same switch is on the home screen: long-press an empty spot → Widgets → Notification Vibrator → " +
+                        "All vibrations off. It shows On while nothing vibrates. Calls, alarms and other apps' own " +
+                        "vibration aren't affected.",
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
