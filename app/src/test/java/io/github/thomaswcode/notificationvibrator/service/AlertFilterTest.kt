@@ -12,8 +12,9 @@ class AlertFilterTest {
         patternIsSilent: Boolean = false,
         cooldownMs: Long = 1500,
         includeSilentChannels: Boolean = false,
+        vibrationsOff: Boolean = false,
         nowMs: Long = 10_000,
-    ) = filter.decide(input, patternIsSilent, cooldownMs, includeSilentChannels, nowMs)
+    ) = filter.decide(input, patternIsSilent, cooldownMs, includeSilentChannels, vibrationsOff, nowMs)
 
     private fun skip(reason: SkipReason) = AlertDecision.Skip(reason)
 
@@ -92,6 +93,22 @@ class AlertFilterTest {
     @Test
     fun noVibrateAssignmentIsSkipped() =
         assertEquals(skip(SkipReason.NO_VIBRATE), decide(patternIsSilent = true))
+
+    @Test
+    fun allVibrationsOffSkipsEvenInSoundMode() {
+        assertEquals(skip(SkipReason.VIBRATIONS_OFF), decide(vibrationsOff = true))
+        assertEquals(skip(SkipReason.VIBRATIONS_OFF), decide(message.copy(ringerMode = RingerMode.NORMAL), vibrationsOff = true))
+    }
+
+    @Test
+    fun noVibrateAssignmentKeepsItsOwnReasonWhileAllVibrationsOff() =
+        assertEquals(skip(SkipReason.NO_VIBRATE), decide(patternIsSilent = true, vibrationsOff = true))
+
+    @Test
+    fun turningVibrationsBackOnPlaysStraightAway() {
+        assertEquals(skip(SkipReason.VIBRATIONS_OFF), decide(vibrationsOff = true, nowMs = 10_000))
+        assertEquals(AlertDecision.Play, decide(nowMs = 10_100))
+    }
 
     @Test
     fun silentModeIsRespected() =

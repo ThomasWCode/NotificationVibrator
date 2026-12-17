@@ -105,7 +105,14 @@ class PatternNotificationListener : NotificationListenerService() {
         val snapshot = container.snapshot.filterNotNull().first()
         val pattern = snapshot.patternFor(input.packageName)
         val settings = snapshot.settings
-        val decision = alertFilter.decide(input, pattern.isSilent, settings.cooldownMs, settings.includeSilentChannels, elapsed)
+        val decision = alertFilter.decide(
+            input,
+            pattern.isSilent,
+            settings.cooldownMs,
+            settings.includeSilentChannels,
+            settings.vibrationsOff,
+            elapsed,
+        )
 
         if (decision == AlertDecision.Play) {
             container.patternPlayer.play(pattern, snapshot.intensityFor(input.packageName), settings.muteMode)

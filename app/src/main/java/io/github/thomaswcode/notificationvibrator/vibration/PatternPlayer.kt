@@ -14,8 +14,12 @@ class PatternPlayer(context: Context) {
 
     val hasAmplitudeControl: Boolean get() = vibrator.hasAmplitudeControl()
 
+    /** Set from the "All vibrations off" setting; while true nothing plays, previews and tests included. */
+    @Volatile
+    var blocked: Boolean = false
+
     fun play(pattern: VibrationPattern, intensity: Float, muteMode: MuteMode) {
-        if (pattern.isSilent || pattern.timings.none { it > 0 }) return
+        if (blocked || pattern.isSilent || pattern.timings.none { it > 0 }) return
         val effect = if (vibrator.hasAmplitudeControl()) {
             VibrationEffect.createWaveform(pattern.timings, Waveforms.scaledAmplitudes(pattern, intensity), NO_REPEAT)
         } else {
@@ -26,6 +30,7 @@ class PatternPlayer(context: Context) {
 
     /** Continuous buzz used as feedback while a finger is held on the tap-to-record pad. */
     fun startHold(muteMode: MuteMode) {
+        if (blocked) return
         vibrator.vibrate(
             VibrationEffect.createOneShot(TapRecorder.MAX_DURATION_MS, VibrationEffect.DEFAULT_AMPLITUDE),
             attributesFor(muteMode),

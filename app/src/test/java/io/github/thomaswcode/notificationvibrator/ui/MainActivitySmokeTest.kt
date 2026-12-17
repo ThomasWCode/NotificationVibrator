@@ -1,6 +1,9 @@
 package io.github.thomaswcode.notificationvibrator.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -35,6 +38,16 @@ class MainActivitySmokeTest {
         compose.waitUntil(WAIT_MS) {
             compose.onAllNodesWithTextCount("Vibrate for Silent categories") > 0
         }
+    }
+
+    @Test
+    fun allVibrationsOffSwitchShowsBannerUntilTurnedBackOn() {
+        compose.onNode(isToggleable() and hasAnySibling(hasText("Stop every pattern, previews and tests included")))
+            .performScrollTo()
+            .performClick()
+        compose.waitUntil(WAIT_MS) { compose.onAllNodesWithTextCount("Turn back on") > 0 }
+        compose.onNodeWithText("Turn back on").performScrollTo().performClick()
+        compose.waitUntil(WAIT_MS) { compose.onAllNodesWithTextCount("Turn back on") == 0 }
     }
 
     @Test

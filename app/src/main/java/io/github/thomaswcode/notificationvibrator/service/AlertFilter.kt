@@ -35,6 +35,7 @@ enum class SkipReason(val label: String, val logged: Boolean) {
     ALERT_ONCE_UPDATE("Update to a notification already shown", false),
     SILENT_CHANNEL("Silent notification category", true),
     NO_VIBRATE("Set to No vibrate", true),
+    VIBRATIONS_OFF("All vibrations turned off", true),
     SILENT_MODE("Phone in Silent mode", true),
     DO_NOT_DISTURB("Blocked by Do Not Disturb", true),
     COOLDOWN("Buzzed for this app moments ago", true),
@@ -60,16 +61,22 @@ class AlertFilter {
         patternIsSilent: Boolean,
         cooldownMs: Long,
         includeSilentChannels: Boolean,
+        vibrationsOff: Boolean,
         nowMs: Long,
     ): AlertDecision {
-        val reason = skipReason(input, patternIsSilent, includeSilentChannels)
+        val reason = skipReason(input, patternIsSilent, includeSilentChannels, vibrationsOff)
             ?: cooldownReason(input.packageName, cooldownMs, nowMs)
         if (reason != null) return AlertDecision.Skip(reason)
         lastPlayedAt[input.packageName] = nowMs
         return AlertDecision.Play
     }
 
-    private fun skipReason(input: AlertInput, patternIsSilent: Boolean, includeSilentChannels: Boolean): SkipReason? =
+    private fun skipReason(
+        input: AlertInput,
+        patternIsSilent: Boolean,
+        includeSilentChannels: Boolean,
+        vibrationsOff: Boolean,
+    ): SkipReason? =
         when {
             input.isOwnPackage -> SkipReason.OWN_APP
             // Calls are usually also ongoing; check them first so they get the logged reason
@@ -81,6 +88,7 @@ class AlertFilter {
             input.onlyAlertOnce && input.isUpdate -> SkipReason.ALERT_ONCE_UPDATE
             !isAlertingImportance(input.channelImportance, includeSilentChannels) -> SkipReason.SILENT_CHANNEL
             patternIsSilent -> SkipReason.NO_VIBRATE
+            vibrationsOff -> SkipReason.VIBRATIONS_OFF
             // While DND is on, Android (notably One UI) reports the ringer as Silent even when the
             // sound mode is Vibrate, so DND decides via matchesInterruptionFilter instead
             input.ringerMode == RingerMode.SILENT && !input.dndActive -> SkipReason.SILENT_MODE

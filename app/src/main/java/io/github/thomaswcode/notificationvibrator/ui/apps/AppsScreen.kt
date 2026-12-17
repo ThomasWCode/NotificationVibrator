@@ -40,6 +40,7 @@ import io.github.thomaswcode.notificationvibrator.ui.components.AppIcon
 import io.github.thomaswcode.notificationvibrator.ui.components.PatternWaveform
 import io.github.thomaswcode.notificationvibrator.ui.components.ScreenScaffold
 import io.github.thomaswcode.notificationvibrator.ui.components.SectionHeader
+import io.github.thomaswcode.notificationvibrator.ui.components.VibrationsOffBanner
 
 /** What the picker sheet is editing: an app, or the default pattern when [packageName] is null. */
 private data class EditTarget(
@@ -62,6 +63,9 @@ fun AppsScreen(viewModel: AppsViewModel = viewModel()) {
             modifier = Modifier.padding(padding),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
+            item(key = "vibrations_off") {
+                VibrationsOffBanner(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            }
             item(key = "default") {
                 DefaultPatternCard(state) {
                     editing = EditTarget(null, "Default pattern", state.defaultPattern.id, state.defaultIntensity, false)
